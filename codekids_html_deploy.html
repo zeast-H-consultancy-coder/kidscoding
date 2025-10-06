@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeKids - Learn to Code Through Play</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Lucide React Icons (simplified versions)
+        const Icon = ({ name, className = "w-6 h-6" }) => {
+            const icons = {
+                code: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>,
+                rocket: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>,
+                star: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg>,
+                trophy: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>,
+                book: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>,
+                play: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
+                lock: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>,
+                check: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>,
+                crown: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 2l3 7 7-3-3 7 3 7-7-3-3 7-3-7-7 3 3-7-3-7 7 3z" /></svg>,
+                zap: <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            };
+            return icons[name] || null;
+        };
+
+        const CodeKidsPlatform = () => {
+            const [currentView, setCurrentView] = useState('home');
+            const [userSubscription, setUserSubscription] = useState(null);
+            const [completedLessons, setCompletedLessons] = useState([]);
+            const [userPoints, setUserPoints] = useState(0);
+
+            const subscriptionPlans = [
+                {
+                    id: 'free',
+                    name: 'Free Explorer',
+                    price: 0,
+                    period: 'forever',
+                    features: ['5 Basic Lessons', 'Block-based coding', 'Community Forum Access', 'Progress Tracking'],
+                    icon: 'star',
+                    color: 'bg-gray-500'
+                },
+                {
+                    id: 'monthly',
+                    name: 'Code Champion',
+                    price: 9.99,
+                    period: 'month',
+                    features: ['Unlimited Lessons', 'Block & Text Coding', 'Interactive Projects', 'Certificates', 'Priority Support', 'Parent Dashboard'],
+                    icon: 'rocket',
+                    color: 'bg-blue-500',
+                    popular: true
+                },
+                {
+                    id: 'yearly',
+                    name: 'Master Coder',
+                    price: 99.99,
+                    period: 'year',
+                    features: ['Everything in Champion', 'Live Coding Sessions', 'Personal Mentor', '1-on-1 Project Help', 'Advanced AI Tools', 'Exclusive Challenges'],
+                    icon: 'crown',
+                    color: 'bg-purple-500',
+                    badge: 'BEST VALUE'
+                }
+            ];
+
+            const courses = [
+                { id: 1, title: 'Scratch Adventures', description: 'Learn coding with fun block-based programming', lessons: 12, level: 'Beginner', locked: false, color: 'bg-orange-100', icon: '🎨' },
+                { id: 2, title: 'Python Explorers', description: 'Start your journey with Python programming', lessons: 15, level: 'Beginner', locked: !userSubscription || userSubscription === 'free', color: 'bg-blue-100', icon: '🐍' },
+                { id: 3, title: 'Game Makers', description: 'Create your own games from scratch', lessons: 20, level: 'Intermediate', locked: !userSubscription || userSubscription === 'free', color: 'bg-green-100', icon: '🎮' },
+                { id: 4, title: 'Web Wizards', description: 'Build awesome websites with HTML & CSS', lessons: 18, level: 'Intermediate', locked: !userSubscription || userSubscription === 'free', color: 'bg-pink-100', icon: '🌐' },
+                { id: 5, title: 'Robot Builders', description: 'Code robots and learn automation', lessons: 16, level: 'Advanced', locked: userSubscription !== 'yearly', color: 'bg-purple-100', icon: '🤖' },
+                { id: 6, title: 'AI Innovators', description: 'Discover artificial intelligence basics', lessons: 14, level: 'Advanced', locked: userSubscription !== 'yearly', color: 'bg-yellow-100', icon: '🧠' }
+            ];
+
+            const achievements = [
+                { id: 1, name: 'First Steps', icon: '👣', earned: completedLessons.length >= 1 },
+                { id: 2, name: 'Code Warrior', icon: '⚔️', earned: completedLessons.length >= 5 },
+                { id: 3, name: 'Speed Coder', icon: '⚡', earned: userPoints >= 100 },
+                { id: 4, name: 'Master Mind', icon: '🧙', earned: completedLessons.length >= 10 }
+            ];
+
+            const handleSubscribe = (planId) => {
+                setUserSubscription(planId);
+                setCurrentView('dashboard');
+            };
+
+            const completeLesson = (courseId, lessonId) => {
+                const lessonKey = `${courseId}-${lessonId}`;
+                if (!completedLessons.includes(lessonKey)) {
+                    setCompletedLessons([...completedLessons, lessonKey]);
+                    setUserPoints(userPoints + 10);
+                }
+            };
+
+            const renderHome = () => (
+                <div className="min-h-screen bg-gradient-to-br from-purple-400 via-pink-400 to-blue-400">
+                    <div className="container mx-auto px-4 py-8">
+                        <header className="text-center mb-12">
+                            <div className="flex items-center justify-center mb-4">
+                                <Icon name="code" className="w-16 h-16 text-white" />
+                                <h1 className="text-6xl font-bold text-white ml-4">CodeKids</h1>
+                            </div>
+                            <p className="text-2xl text-white font-semibold">Learn to Code Through Play!</p>
+                        </header>
+
+                        <div className="bg-white rounded-3xl shadow-2xl p-8 mb-12">
+                            <h2 className="text-4xl font-bold text-center mb-4 text-gray-800">Start Your Coding Adventure Today!</h2>
+                            <p className="text-center text-gray-600 text-lg mb-8">Join thousands of kids learning to code and build amazing projects</p>
+                            
+                            <div className="grid md:grid-cols-4 gap-6 mb-8">
+                                <div className="text-center p-6 bg-purple-50 rounded-xl">
+                                    <Icon name="book" className="w-12 h-12 text-purple-500 mx-auto mb-3" />
+                                    <h3 className="font-bold text-gray-800 mb-2">100+ Lessons</h3>
+                                    <p className="text-gray-600 text-sm">Interactive courses for all levels</p>
+                                </div>
+                                <div className="text-center p-6 bg-blue-50 rounded-xl">
+                                    <Icon name="play" className="w-12 h-12 text-blue-500 mx-auto mb-3" />
+                                    <h3 className="font-bold text-gray-800 mb-2">Fun Projects</h3>
+                                    <p className="text-gray-600 text-sm">Build games, apps, and more</p>
+                                </div>
+                                <div className="text-center p-6 bg-pink-50 rounded-xl">
+                                    <Icon name="trophy" className="w-12 h-12 text-pink-500 mx-auto mb-3" />
+                                    <h3 className="font-bold text-gray-800 mb-2">Earn Badges</h3>
+                                    <p className="text-gray-600 text-sm">Collect achievements</p>
+                                </div>
+                                <div className="text-center p-6 bg-orange-50 rounded-xl">
+                                    <Icon name="zap" className="w-12 h-12 text-orange-500 mx-auto mb-3" />
+                                    <h3 className="font-bold text-gray-800 mb-2">Safe Learning</h3>
+                                    <p className="text-gray-600 text-sm">Kid-friendly environment</p>
+                                </div>
+                            </div>
+
+                            <div className="text-center">
+                                <button onClick={() => setCurrentView('pricing')} className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-12 py-4 rounded-full text-xl font-bold hover:scale-105 transform transition shadow-lg">
+                                    Choose Your Plan
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="grid md:grid-cols-3 gap-6">
+                            {courses.slice(0, 3).map(course => (
+                                <div key={course.id} className={`${course.color} p-6 rounded-2xl shadow-lg`}>
+                                    <div className="text-5xl mb-3">{course.icon}</div>
+                                    <h3 className="text-xl font-bold text-gray-800 mb-2">{course.title}</h3>
+                                    <p className="text-gray-700 mb-3">{course.description}</p>
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-sm font-semibold text-gray-600">{course.lessons} Lessons</span>
+                                        <span className="bg-white px-3 py-1 rounded-full text-sm font-semibold">{course.level}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderPricing = () => (
+                <div className="min-h-screen bg-gradient-to-br from-blue-400 via-purple-400 to-pink-400 py-12">
+                    <div className="container mx-auto px-4">
+                        <button onClick={() => setCurrentView('home')} className="text-white mb-6 hover:underline flex items-center">
+                            ← Back to Home
+                        </button>
+                        
+                        <h2 className="text-5xl font-bold text-center text-white mb-4">Choose Your Plan</h2>
+                        <p className="text-center text-white text-xl mb-12">Start learning today with the perfect plan for you!</p>
+
+                        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                            {subscriptionPlans.map((plan) => (
+                                <div key={plan.id} className={`bg-white rounded-3xl shadow-2xl p-8 relative ${plan.popular ? 'transform scale-105 border-4 border-yellow-400' : ''}`}>
+                                    {plan.badge && (
+                                        <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-gray-800 px-4 py-1 rounded-full text-sm font-bold">
+                                            {plan.badge}
+                                        </div>
+                                    )}
+                                    
+                                    <div className={`${plan.color} w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+                                        <Icon name={plan.icon} className="w-8 h-8 text-white" />
+                                    </div>
+
+                                    <h3 className="text-2xl font-bold text-center mb-2">{plan.name}</h3>
+                                    
+                                    <div className="text-center mb-6">
+                                        <span className="text-5xl font-bold text-gray-800">${plan.price}</span>
+                                        {plan.period !== 'forever' && <span className="text-gray-600">/{plan.period}</span>}
+                                    </div>
+
+                                    <ul className="space-y-3 mb-8">
+                                        {plan.features.map((feature, idx) => (
+                                            <li key={idx} className="flex items-start">
+                                                <Icon name="check" className="w-5 h-5 text-green-500 mr-2 flex-shrink-0 mt-1" />
+                                                <span className="text-gray-700">{feature}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+
+                                    <button onClick={() => handleSubscribe(plan.id)} className={`w-full ${plan.color} text-white py-3 rounded-xl font-bold hover:opacity-90 transition`}>
+                                        {plan.price === 0 ? 'Start Free' : 'Subscribe Now'}
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderDashboard = () => (
+                <div className="min-h-screen bg-gray-50">
+                    <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-6 shadow-lg">
+                        <div className="container mx-auto flex justify-between items-center">
+                            <div className="flex items-center">
+                                <Icon name="code" className="w-10 h-10 mr-3" />
+                                <h1 className="text-3xl font-bold">CodeKids Dashboard</h1>
+                            </div>
+                            <div className="flex items-center space-x-6">
+                                <div className="bg-white bg-opacity-20 px-4 py-2 rounded-lg">
+                                    <span className="font-semibold">Points: {userPoints}</span>
+                                </div>
+                                <button onClick={() => setCurrentView('home')} className="bg-white text-purple-500 px-4 py-2 rounded-lg font-semibold hover:bg-opacity-90">
+                                    Logout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="container mx-auto px-4 py-8">
+                        <div className="grid md:grid-cols-4 gap-6 mb-8">
+                            <div className="bg-white p-6 rounded-xl shadow-md">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-gray-600 text-sm">Lessons Completed</p>
+                                        <p className="text-3xl font-bold text-purple-500">{completedLessons.length}</p>
+                                    </div>
+                                    <Icon name="book" className="w-12 h-12 text-purple-500" />
+                                </div>
+                            </div>
+                            <div className="bg-white p-6 rounded-xl shadow-md">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-gray-600 text-sm">Total Points</p>
+                                        <p className="text-3xl font-bold text-blue-500">{userPoints}</p>
+                                    </div>
+                                    <Icon name="star" className="w-12 h-12 text-blue-500" />
+                                </div>
+                            </div>
+                            <div className="bg-white p-6 rounded-xl shadow-md">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-gray-600 text-sm">Achievements</p>
+                                        <p className="text-3xl font-bold text-pink-500">{achievements.filter(a => a.earned).length}/4</p>
+                                    </div>
+                                    <Icon name="trophy" className="w-12 h-12 text-pink-500" />
+                                </div>
+                            </div>
+                            <div className="bg-white p-6 rounded-xl shadow-md">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-gray-600 text-sm">Current Plan</p>
+                                        <p className="text-xl font-bold text-orange-500 capitalize">{userSubscription}</p>
+                                    </div>
+                                    <Icon name="crown" className="w-12 h-12 text-orange-500" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-xl shadow-md p-6 mb-8">
+                            <h2 className="text-2xl font-bold mb-4 flex items-center">
+                                <Icon name="trophy" className="w-6 h-6 mr-2 text-yellow-500" />
+                                Your Achievements
+                            </h2>
+                            <div className="grid grid-cols-4 gap-4">
+                                {achievements.map(achievement => (
+                                    <div key={achievement.id} className={`p-4 rounded-xl text-center ${achievement.earned ? 'bg-yellow-100' : 'bg-gray-100 opacity-50'}`}>
+                                        <div className="text-4xl mb-2">{achievement.icon}</div>
+                                        <p className="font-semibold text-sm">{achievement.name}</p>
+                                        {achievement.earned && <Icon name="check" className="w-5 h-5 text-green-500 mx-auto mt-2" />}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-xl shadow-md p-6">
+                            <h2 className="text-2xl font-bold mb-6">Available Courses</h2>
+                            <div className="grid md:grid-cols-3 gap-6">
+                                {courses.map(course => (
+                                    <div key={course.id} className={`${course.color} p-6 rounded-2xl shadow-lg relative ${course.locked ? 'opacity-60' : ''}`}>
+                                        {course.locked && (
+                                            <div className="absolute top-4 right-4">
+                                                <Icon name="lock" className="w-6 h-6 text-gray-600" />
+                                            </div>
+                                        )}
+                                        <div className="text-5xl mb-3">{course.icon}</div>
+                                        <h3 className="text-xl font-bold text-gray-800 mb-2">{course.title}</h3>
+                                        <p className="text-gray-700 mb-3 text-sm">{course.description}</p>
+                                        <div className="flex items-center justify-between mb-4">
+                                            <span className="text-sm font-semibold text-gray-600">{course.lessons} Lessons</span>
+                                            <span className="bg-white px-3 py-1 rounded-full text-xs font-semibold">{course.level}</span>
+                                        </div>
+                                        {course.locked ? (
+                                            <button onClick={() => setCurrentView('pricing')} className="w-full bg-gray-700 text-white py-2 rounded-lg font-semibold hover:bg-gray-800">
+                                                Unlock Course
+                                            </button>
+                                        ) : (
+                                            <button onClick={() => completeLesson(course.id, 1)} className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white py-2 rounded-lg font-semibold hover:opacity-90">
+                                                Start Learning
+                                            </button>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div>
+                    {currentView === 'home' && renderHome()}
+                    {currentView === 'pricing' && renderPricing()}
+                    {currentView === 'dashboard' && renderDashboard()}
+                </div>
+            );
+        };
+
+        ReactDOM.render(<CodeKidsPlatform />, document.getElementById('root'));
+    </script>
+</body>
+</html>
